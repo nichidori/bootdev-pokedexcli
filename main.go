@@ -8,6 +8,7 @@ import (
 
 func main() {
 	scanner := bufio.NewScanner(os.Stdin)
+	config := config{}
 
 	for {
 		fmt.Print("Pokedex > ")
@@ -22,9 +23,9 @@ func main() {
 			continue
 		}
 
-		err := command.callback()
+		err := command.callback(&config)
 		if err != nil {
-			fmt.Printf("%v", err)
+			fmt.Printf("%v\n", err)
 		}
 
 	}
