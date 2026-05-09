@@ -17,6 +17,10 @@ func main() {
 		input := scanner.Text()
 		inputs := cleanInput(input)
 
+		if len(inputs) == 0 {
+			continue
+		}
+
 		command, ok := supportedCommands[inputs[0]]
 		if !ok {
 			fmt.Println("Unknown command")
