@@ -11,7 +11,7 @@ import (
 type cliCommand struct {
 	name        string
 	description string
-	callback    func(*config) error
+	callback    func(*config, []string) error
 }
 
 type config struct {
@@ -25,7 +25,7 @@ func cleanInput(text string) []string {
 	return strings.Fields(strings.ToLower(strings.TrimSpace(text)))
 }
 
-func commandMap(c *config) error {
+func commandMap(c *config, args []string) error {
 	data, err := api.GetLocationAreas(c.Next)
 	if err != nil {
 		return err
@@ -41,7 +41,7 @@ func commandMap(c *config) error {
 	return nil
 }
 
-func commandMapb(c *config) error {
+func commandMapb(c *config, args []string) error {
 	if c.Previous == "" {
 		fmt.Println("you're on the first page")
 		return nil
@@ -61,7 +61,30 @@ func commandMapb(c *config) error {
 	return nil
 }
 
-func commandHelp(c *config) error {
+func commandExplore(c *config, args []string) error {
+	if len(args) == 0 {
+		return fmt.Errorf("missing location area name as argument")
+	}
+
+	areaName := args[0]
+
+	fmt.Printf("Exploring %s...\n", areaName)
+
+	data, err := api.GetLocationArea(areaName)
+	if err != nil {
+		return err
+	}
+
+	fmt.Println("Found Pokemon:")
+
+	for _, e := range data.PokemonEncounters {
+		fmt.Printf("- %s\n", e.Pokemon.Name)
+	}
+
+	return nil
+}
+
+func commandHelp(c *config, args []string) error {
 	fmt.Print("Welcome to the Pokedex!\n")
 	fmt.Print("Usage:\n\n")
 
@@ -72,7 +95,7 @@ func commandHelp(c *config) error {
 	return nil
 }
 
-func commandExit(c *config) error {
+func commandExit(c *config, args []string) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
 	return nil
@@ -89,6 +112,11 @@ func init() {
 			name:        "mapb",
 			description: "List previous location areas",
 			callback:    commandMapb,
+		},
+		"explore": {
+			name:        "explore",
+			description: "List all Pokemons in a location area",
+			callback:    commandExplore,
 		},
 		"help": {
 			name:        "help",

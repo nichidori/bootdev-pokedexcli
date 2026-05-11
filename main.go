@@ -27,7 +27,7 @@ func main() {
 			continue
 		}
 
-		err := command.callback(&config)
+		err := command.callback(&config, inputs[1:])
 		if err != nil {
 			fmt.Printf("%v\n", err)
 		}
