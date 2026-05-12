@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math/rand"
 	"os"
 	"strings"
 
@@ -20,6 +21,8 @@ type config struct {
 }
 
 var supportedCommands map[string]cliCommand
+
+var caughtPokemons = map[string]api.Pokemon{}
 
 func cleanInput(text string) []string {
 	return strings.Fields(strings.ToLower(strings.TrimSpace(text)))
@@ -84,6 +87,34 @@ func commandExplore(c *config, args []string) error {
 	return nil
 }
 
+func commandCatch(c *config, args []string) error {
+	if len(args) == 0 {
+		return fmt.Errorf("missing Pokemon name as argument")
+	}
+
+	pokemonName := args[0]
+
+	fmt.Printf("Throwing a Pokeball at %s...\n", pokemonName)
+
+	data, err := api.GetPokemon(pokemonName)
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("BaseExperience: %v\n", data.BaseExperience)
+
+	caught := rand.Intn(max(data.BaseExperience, 1)) < 40
+
+	if caught {
+		caughtPokemons[pokemonName] = data.Pokemon
+		fmt.Printf("%s was caught!\n", pokemonName)
+	} else {
+		fmt.Printf("%s escaped!\n", pokemonName)
+	}
+
+	return nil
+}
+
 func commandHelp(c *config, args []string) error {
 	fmt.Print("Welcome to the Pokedex!\n")
 	fmt.Print("Usage:\n\n")
@@ -117,6 +148,11 @@ func init() {
 			name:        "explore",
 			description: "List all Pokemons in a location area",
 			callback:    commandExplore,
+		},
+		"catch": {
+			name:        "catch",
+			description: "Catch a Pokemon and add it to the Pokedex",
+			callback:    commandCatch,
 		},
 		"help": {
 			name:        "help",

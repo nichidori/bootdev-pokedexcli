@@ -33,70 +33,59 @@ type Pokemon struct {
 	Name string `json:"name"`
 }
 
+type PokemonResponse struct {
+	Pokemon        Pokemon
+	BaseExperience int `json:"base_experience"`
+}
+
 var cache = pokecache.NewCache(5 * time.Second)
+
+func getWithCache[T any](url string) (T, error) {
+	var data T
+
+	c, ok := cache.Get(url)
+	if ok {
+		if err := json.Unmarshal(c, &data); err == nil {
+			return data, nil
+		}
+	}
+
+	res, err := http.Get(url)
+	if err != nil {
+		return data, err
+	}
+	defer res.Body.Close()
+
+	body, err := io.ReadAll(res.Body)
+	if err != nil {
+		return data, err
+	}
+
+	cache.Add(url, body)
+
+	if err := json.Unmarshal(body, &data); err != nil {
+		return data, err
+	}
+
+	return data, nil
+}
 
 func GetLocationAreas(url string) (LocationAreasResponse, error) {
 	if url == "" {
 		url = "https://pokeapi.co/api/v2/location-area/"
 	}
 
-	c, ok := cache.Get(url)
-	if ok {
-		var data LocationAreasResponse
-		if err := json.Unmarshal(c, &data); err == nil {
-			return data, nil
-		}
-	}
-
-	res, err := http.Get(url)
-	if err != nil {
-		return LocationAreasResponse{}, err
-	}
-	defer res.Body.Close()
-
-	body, err := io.ReadAll(res.Body)
-	if err != nil {
-		return LocationAreasResponse{}, err
-	}
-
-	cache.Add(url, body)
-
-	var data LocationAreasResponse
-	if err := json.Unmarshal(body, &data); err != nil {
-		return LocationAreasResponse{}, err
-	}
-
-	return data, nil
+	return getWithCache[LocationAreasResponse](url)
 }
 
 func GetLocationArea(name string) (LocationAreaResponse, error) {
 	url := "https://pokeapi.co/api/v2/location-area/" + name
 
-	c, ok := cache.Get(url)
-	if ok {
-		var data LocationAreaResponse
-		if err := json.Unmarshal(c, &data); err == nil {
-			return data, nil
-		}
-	}
+	return getWithCache[LocationAreaResponse](url)
+}
 
-	res, err := http.Get(url)
-	if err != nil {
-		return LocationAreaResponse{}, err
-	}
-	defer res.Body.Close()
+func GetPokemon(name string) (PokemonResponse, error) {
+	url := "https://pokeapi.co/api/v2/pokemon/" + name
 
-	body, err := io.ReadAll(res.Body)
-	if err != nil {
-		return LocationAreaResponse{}, err
-	}
-
-	cache.Add(url, body)
-
-	var data LocationAreaResponse
-	if err := json.Unmarshal(body, &data); err != nil {
-		return LocationAreaResponse{}, err
-	}
-
-	return data, nil
+	return getWithCache[PokemonResponse](url)
 }
