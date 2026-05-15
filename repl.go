@@ -144,6 +144,16 @@ func commandInspect(c *config, args []string) error {
 	return nil
 }
 
+func commandPokedex(c *config, args []string) error {
+	fmt.Println("Your Pokedex:")
+
+	for name := range caughtPokemons {
+		fmt.Printf("  - %s\n", name)
+	}
+
+	return nil
+}
+
 func commandHelp(c *config, args []string) error {
 	fmt.Print("Welcome to the Pokedex!\n")
 	fmt.Print("Usage:\n\n")
@@ -187,6 +197,11 @@ func init() {
 			name:        "inspect",
 			description: "Inspect a caught Pokemon data",
 			callback:    commandInspect,
+		},
+		"pokedex": {
+			name:        "pokedex",
+			description: "List all caught Pokemons in the Pokedex",
+			callback:    commandPokedex,
 		},
 		"help": {
 			name:        "help",
