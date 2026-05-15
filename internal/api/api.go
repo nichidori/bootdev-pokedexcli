@@ -10,32 +10,42 @@ import (
 )
 
 type LocationAreasResponse struct {
-	Next     string         `json:"next"`
-	Previous string         `json:"previous"`
-	Areas    []LocationArea `json:"results"`
-}
-
-type LocationArea struct {
-	Name string `json:"name"`
-	Url  string `json:"url"`
+	Next     string     `json:"next"`
+	Previous string     `json:"previous"`
+	Areas    []Resource `json:"results"`
 }
 
 type LocationAreaResponse struct {
-	Area              LocationArea       `json:"location"`
+	Area              Resource           `json:"location"`
 	PokemonEncounters []PokemonEncounter `json:"pokemon_encounters"`
 }
 
 type PokemonEncounter struct {
-	Pokemon Pokemon `json:"pokemon"`
-}
-
-type Pokemon struct {
-	Name string `json:"name"`
+	Pokemon Resource `json:"pokemon"`
 }
 
 type PokemonResponse struct {
-	Pokemon        Pokemon
-	BaseExperience int `json:"base_experience"`
+	Name           string `json:"name"`
+	BaseExperience int    `json:"base_experience"`
+	Height         int    `json:"height"`
+	Weight         int    `json:"weight"`
+	Stats          []Stat `json:"stats"`
+	Types          []Type `json:"types"`
+}
+
+type Stat struct {
+	BaseStat int      `json:"base_stat"`
+	Stat     Resource `json:"stat"`
+}
+
+type Type struct {
+	Slot int      `json:"slot"`
+	Type Resource `json:"type"`
+}
+
+type Resource struct {
+	Name string `json:"name"`
+	Url  string `json:"url"`
 }
 
 var cache = pokecache.NewCache(5 * time.Second)

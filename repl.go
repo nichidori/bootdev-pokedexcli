@@ -22,7 +22,7 @@ type config struct {
 
 var supportedCommands map[string]cliCommand
 
-var caughtPokemons = map[string]api.Pokemon{}
+var caughtPokemons = map[string]api.PokemonResponse{}
 
 func cleanInput(text string) []string {
 	return strings.Fields(strings.ToLower(strings.TrimSpace(text)))
@@ -103,13 +103,42 @@ func commandCatch(c *config, args []string) error {
 
 	fmt.Printf("BaseExperience: %v\n", data.BaseExperience)
 
-	caught := rand.Intn(max(data.BaseExperience, 1)) < 40
+	caught := rand.Intn(max(data.BaseExperience, 1)) < 60
 
 	if caught {
-		caughtPokemons[pokemonName] = data.Pokemon
+		caughtPokemons[pokemonName] = data
 		fmt.Printf("%s was caught!\n", pokemonName)
 	} else {
 		fmt.Printf("%s escaped!\n", pokemonName)
+	}
+
+	return nil
+}
+
+func commandInspect(c *config, args []string) error {
+	if len(args) == 0 {
+		return fmt.Errorf("missing Pokemon name as argument")
+	}
+
+	pokemonName := args[0]
+
+	p, ok := caughtPokemons[pokemonName]
+	if !ok {
+		return fmt.Errorf("you have not caught that pokemon")
+	}
+
+	fmt.Printf("Name: %s\n", p.Name)
+	fmt.Printf("Height: %d\n", p.Height)
+	fmt.Printf("Weight: %d\n", p.Weight)
+
+	fmt.Println("Stats:")
+	for _, s := range p.Stats {
+		fmt.Printf("  -%s: %d\n", s.Stat.Name, s.BaseStat)
+	}
+
+	fmt.Println("Types:")
+	for _, t := range p.Types {
+		fmt.Printf("  - %s\n", t.Type.Name)
 	}
 
 	return nil
@@ -153,6 +182,11 @@ func init() {
 			name:        "catch",
 			description: "Catch a Pokemon and add it to the Pokedex",
 			callback:    commandCatch,
+		},
+		"inspect": {
+			name:        "inspect",
+			description: "Inspect a caught Pokemon data",
+			callback:    commandInspect,
 		},
 		"help": {
 			name:        "help",
