@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/nichidori/pokedexcli/internal/api"
+	"github.com/nichidori/pokedexcli/internal/pokeapi"
 )
 
 type cliCommand struct {
@@ -22,14 +22,14 @@ type config struct {
 
 var supportedCommands map[string]cliCommand
 
-var caughtPokemons = map[string]api.PokemonResponse{}
+var caughtPokemons = map[string]pokeapi.PokemonResponse{}
 
 func cleanInput(text string) []string {
 	return strings.Fields(strings.ToLower(strings.TrimSpace(text)))
 }
 
 func commandMap(c *config, args []string) error {
-	data, err := api.GetLocationAreas(c.Next)
+	data, err := pokeapi.GetLocationAreas(c.Next)
 	if err != nil {
 		return err
 	}
@@ -49,7 +49,7 @@ func commandMapb(c *config, args []string) error {
 		fmt.Println("you're on the first page")
 		return nil
 	}
-	data, err := api.GetLocationAreas(c.Previous)
+	data, err := pokeapi.GetLocationAreas(c.Previous)
 	if err != nil {
 		return err
 	}
@@ -73,7 +73,7 @@ func commandExplore(c *config, args []string) error {
 
 	fmt.Printf("Exploring %s...\n", areaName)
 
-	data, err := api.GetLocationArea(areaName)
+	data, err := pokeapi.GetLocationArea(areaName)
 	if err != nil {
 		return err
 	}
@@ -96,7 +96,7 @@ func commandCatch(c *config, args []string) error {
 
 	fmt.Printf("Throwing a Pokeball at %s...\n", pokemonName)
 
-	data, err := api.GetPokemon(pokemonName)
+	data, err := pokeapi.GetPokemon(pokemonName)
 	if err != nil {
 		return err
 	}
