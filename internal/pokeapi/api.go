@@ -2,6 +2,7 @@ package pokeapi
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"time"
@@ -60,15 +61,19 @@ func getWithCache[T any](url string) (T, error) {
 		}
 	}
 
-	res, err := http.Get(url)
+	resp, err := http.Get(url)
 	if err != nil {
 		return data, err
 	}
-	defer res.Body.Close()
+	defer resp.Body.Close()
 
-	body, err := io.ReadAll(res.Body)
+	body, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return data, err
+	}
+
+	if resp.StatusCode != http.StatusOK {
+		return data, fmt.Errorf("Request failed: %s", resp.Status)
 	}
 
 	cache.Add(url, body)
